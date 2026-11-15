@@ -1,4 +1,6 @@
 // @BAKE gcc -o $*.out $@ -lm -lbox2d -lraylib -std=c23 -ggdb
+#define BOX2D_EASY_IMPLEMENTATION
+
 #include <math.h>
 #include <raylib.h>
 #include <box2d/box2d.h>
@@ -37,55 +39,56 @@ void init_world(void) {
         }
     );
 
-    box2d_easy_rect(
+    box2d_easy_rectangle(
         world,
-        (Rectangle) {
-            .x      = -200,
-            .y      = -400,
-            .width  = 400,
-            .height = 30,
-        }
+        -200,
+        -400,
+        400,
+        30
     );
 
-    box2d_easy_rect(
+    box2d_easy_rectangle(
         world,
-        (Rectangle) {
-            .x      = -200,
-            .y      = -500,
-            .width  = 30,
-            .height = 500,
-        }
+        -200,
+        -500,
+        30,
+        500
     );
 
-    box2d_easy_rect(
+    box2d_easy_rectangle(
         world,
-        (Rectangle) {
-            .x      = 200,
-            .y      = -500,
-            .width  = 30,
-            .height = 500,
-        }
+        200,
+        -500,
+        30,
+        500
     );
 
-    box2d_easy_tri(
+    box2d_easy_triangle(
         world,
         (b2Vec2) {
             0,
-           -300,
+            -230,
         },
-        60
+        (b2Vec2) {
+            40,
+            -300,
+        },
+        (b2Vec2) {
+            -40,
+            -300,
+        }
     );
 
     do {
         for (int i = 0; i < 100; i++) {
-        box2d_easy_ball(
-            world,
-            (b2Vec2) {
-                60,
-                100,
-            },
-            20
-        );
+            box2d_easy_ball(
+                world,
+                (b2Vec2) {
+                    60,
+                    100,
+                },
+                20
+            );
         }
     } while (0);
 
