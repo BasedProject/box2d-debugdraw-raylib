@@ -14,12 +14,12 @@ typedef struct {
 // --- ------- ---
 static inline
 Color b2HexToRaylibColor(uint32_t hex) {
-    return (Color) {
-        .a = 0xFFu,
-        .r = (hex >> 16) & 0xFFu,
-        .g = (hex >>  8) & 0xFFu,
-        .b = (hex >>  0) & 0xFFu,
-    };
+    Color c;
+    c.a = 0xFFu;
+    c.r = (hex >> 16) & 0xFFu;
+    c.b = (hex >>  0) & 0xFFu;
+    c.g = (hex >>  8) & 0xFFu;
+    return c;
 }
 
 static inline
@@ -29,7 +29,8 @@ uint8_t clamp8(int v) {
     return (uint8_t)v;
 }
 
-static inline uint32_t hex_shade(uint32_t color, float factor) {
+static inline
+uint32_t hex_shade(uint32_t color, float factor) {
     if (factor > 1.0f)  { factor =  1.0f; } // + : lighten
     if (factor < -1.0f) { factor = -1.0f; } // - : darken
 
@@ -72,8 +73,8 @@ float transform2pipN(float f, draw_context_t * context) {
 static inline
 Vector2 transform2pipV(Vector2 p, draw_context_t * context) {
     return (Vector2) {
-        .x = (p.x - context->world_offset.x) * context->scale,
-        .y = (p.y - context->world_offset.y) * context->scale,
+        .x = (float)((p.x - context->world_offset.x) * context->scale),
+        .y = (float)((p.y - context->world_offset.y) * context->scale),
     };
 }
 
@@ -162,7 +163,7 @@ void RaylibDrawSolidCircle(
         }
     );
 
-    RaylibDrawCircle(center, radius, hex_darken(color), context_);
+    RaylibDrawCircle(center, radius, (b2HexColor)hex_darken(color), context_);
 
     DrawCircleV(
         transform2pipV(b2Vec2Vector(center), context),
@@ -179,7 +180,7 @@ void RaylibDrawSolidCircle(
                 .y = 0,
             }
         ),
-        hex_darken(color),
+        (b2HexColor)hex_darken(color),
         context
     );
 }
@@ -254,10 +255,9 @@ void RaylibDrawSolidCapsule(
 	float length = b2Length( d );
 	b2Vec2 axis = { d.x / length, d.y / length };
 
-    b2Transform transform = (b2Transform) {
-        .q.c = axis.x,
-        .q.s = axis.y,
-    };
+    b2Transform transform;
+    transform.q.c = axis.x;
+    transform.q.s = axis.y;
 
     transform.p = p1;
     RaylibDrawSolidCircle(transform, transform2pipN(radius, context), color, context_);
@@ -301,11 +301,9 @@ b2DebugDraw Createb2RaylibDebugDraw(draw_context_t * context_, bool is_extra_deb
 
     r.drawShapes = true;
 
-    if (is_extra_debug) {
-        r.drawMass  = true;
-        r.drawAABBs = true;
-        r.drawContacts = true;
-    }
+    r.drawMass     = is_extra_debug;
+    r.drawAABBs    = is_extra_debug;
+    r.drawContacts = is_extra_debug;
 
     return r;
 }
